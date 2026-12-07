@@ -69,8 +69,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Declared minimum (Requires PHP: 8.1) is EOL, so lint only.
-        php: [ '8.1', '8.3' ]
+        # 8.0-8.2 are EOL: syntax-only check (declared minimum is 8.0-era
+        # code support below the full-suite matrix).
+        php: [ '8.0', '8.1', '8.2', '8.3' ]
     steps:
       - name: Checkout
         uses: actions/checkout@v5
