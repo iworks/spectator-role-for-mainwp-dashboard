@@ -1,0 +1,73 @@
+# GitLab CI: run the PHPUnit test suite against supported PHP versions.
+
+stages:
+  - test
+
+variables:
+  WP_TESTS_DIR: "$CI_PROJECT_DIR/wordpress-tests-lib"
+  WP_CORE_DIR: "$CI_PROJECT_DIR/wordpress"
+  WP_VERSION: "latest"
+  WP_TESTS_DB_NAME: "wordpress_test"
+  WP_TESTS_DB_USER: "root"
+  WP_TESTS_DB_PASS: "root"
+  WP_TESTS_DB_HOST: "mysql"
+
+cache:
+  key:
+    files:
+      - composer.lock
+  paths:
+    - vendor/
+    - .composer-cache/
+
+.php-job:
+  stage: test
+  image: php:8.3-cli
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends default-mysql-client subversion ca-certificates git unzip
+    # Wait for the MySQL service to accept connections.
+    - |
+      for i in $(seq 1 30); do
+        mysql -h"$WP_TESTS_DB_HOST" -u"$WP_TESTS_DB_USER" -p"$WP_TESTS_DB_PASS" -e 'SELECT 1' >/dev/null 2>&1 && break
+        sleep 2
+      done
+    - |
+      mysql -h"$WP_TESTS_DB_HOST" -u"$WP_TESTS_DB_USER" -p"$WP_TESTS_DB_PASS" \
+        -e "CREATE DATABASE IF NOT EXISTS ${WP_TESTS_DB_NAME};"
+    # Install the WordPress test library (includes + wp-tests-config).
+    - svn checkout --depth immediates https://develop.svn.wordpress.org/tags/${WP_VERSION}/ wp-develop
+    - svn update --set-depth infinity wp-develop/tests/phpunit
+    - mkdir -p "$WP_TESTS_DIR"
+    - cp -r wp-develop/tests/phpunit/includes "$WP_TESTS_DIR/includes"
+    - cp -r wp-develop/tests/phpunit/data "$WP_TESTS_DIR/data"
+    - rm -rf wp-develop
+    # Install WordPress core.
+    - |
+      curl -sSL "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" | tar -xz
+    # Create the test configuration.
+    - |
+      curl -sSL -o "$WP_TESTS_DIR/wp-tests-config.php" \
+        https://develop.svn.wordpress.org/tags/${WP_VERSION}/wp-tests-config-sample.php
+    - |
+      sed -i \
+        -e "s|__DIR__ . '/src/'|'${WP_CORE_DIR}/'|" \
+        -e "s/wptest1/${WP_TESTS_DB_NAME}/" \
+        -e "s/wptest2/${WP_TESTS_DB_USER}/" \
+        -e "s/wptest3/${WP_TESTS_DB_PASS}/" \
+        -e "s/localhost/${WP_TESTS_DB_HOST}/" \
+        "$WP_TESTS_DIR/wp-tests-config.php"
+    - composer install --no-interaction --no-progress
+
+test:phpunit:
+  extends: .php-job
+  script:
+    - vendor/bin/phpunit --configuration tests/php/phpunit.xml
+
+test:lint:
+  extends: .php-job
+  script:
+    - find includes spectator-role-for-mainwp-dashboard.php tests/php -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+    - echo 'Syntax OK'

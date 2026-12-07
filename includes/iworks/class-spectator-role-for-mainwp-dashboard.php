@@ -48,7 +48,6 @@ class iworks_spectator_role_for_mainwp_dashboard extends iworks_spectator_role_f
 		 */
 		add_action( 'init', array( $this, 'action_init_settings' ) );
 		add_action( 'init', array( $this, 'create_spectator_role' ) );
-		add_action( 'profile_update', array( $this, 'action_profile_update_add_administrator_role' ) );
 
 		/**
 		 * load github class
@@ -140,34 +139,5 @@ class iworks_spectator_role_for_mainwp_dashboard extends iworks_spectator_role_f
 	 */
 	public function register_deactivation_hook() {
 		do_action( 'iworks/spectator-role-for-mainwp-dashboard/register_deactivation_hook' );
-	}
-
-	/**
-	 * Database installation method.
-	 *
-	 * Handles the creation of required database tables.
-	 * Currently empty as it's a stub implementation.
-	 *
-	 * @since 1.0.0
-	 * @return void
-	 * @todo Implement database table creation if needed.
-	 */
-	private function db_install() {
-	}
-
-	/**
-	 * Add administrator role to user when their profile is updated.
-	 *
-	 * @param int $user_id The ID of the user whose profile was updated.
-	 * @return void
-	 */
-	public function action_profile_update_add_administrator_role( $user_id ) {
-		$user = get_user_by( 'ID', $user_id );
-		if ( $user && in_array( $this->spectator_role_name, $user->roles ) ) {
-			$user->add_role( 'administrator' );
-		}
-	}
-
-	public function grant_roles() {
 	}
 }

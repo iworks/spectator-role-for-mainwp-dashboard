@@ -59,6 +59,7 @@ const BUILDYEAR = String(NOW.getFullYear());
 	/^tests(\/|$)/,
 	/^webpack\.config\.js$/,
 	/^build\.ts$/,
+	/^test\.ts$/,
 	/\.DS_Store$/,
 ];
 

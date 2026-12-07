@@ -13,15 +13,32 @@ With this lightweight plugin, your spectators can view active sites, monitor upd
 3. run `bun install` if needed `bun install --force`
 4. run `bun run build` to build assets and the release zip
 
-## How to preapre test environment?
+The build produces:
 
-1. get `wordpress-tests-lib` repo `git clone git@github.com:ArcFramework/wordpress-tests-lib.git`
-2. set environment variable `WP_TESTS_DIR` to path to `wordpress-tests-lib` repo
-3. configure `wp-tests-config.php` to use `wordpress-tests-lib` repo
-4. install [PHPUnit Polyfills](https://github.com/Yoast/PHPUnit-Polyfills) - `composer require --dev yoast/phpunit-polyfills:"^4.0"`
-5. set environment variable `WP_TESTS_PHPUNIT_POLYFILLS_PATH` to path to `phpunit-polyfills` directory
-6. add some tests
-7. run `phpunit --configuration tests/php/phpunit.xml`
+- `release/<version>/spectator-role-for-mainwp-dashboard/` – the plugin tree
+- `release/spectator-role-for-mainwp-dashboard.zip` – the GitHub release zip
+
+## How to prepare test environment?
+
+1. set environment variable `WP_TESTS_DIR` to path to `wordpress-tests-lib` repo
+2. configure `wp-tests-config.php` to use `wordpress-tests-lib` repo
+3. install dependencies: `composer install`
+4. add some tests in `tests/php/`
+5. run `bun run test`
+
+The test suite covers the spectator role (creation, capabilities, no
+privilege escalation on profile update), the version filters on the Sites
+list (whitelisting, SQL construction, export URLs), and security controls
+(CSV formula-injection guard, nonce enforcement on CSV export).
+
+## Continuous Integration
+
+The GitLab pipeline (`.gitlab-ci.yml`) runs on PHP 8.3 with a MySQL 8.0
+service, installs the WordPress test library and core automatically, and
+runs:
+
+- `test:phpunit` – the full PHPUnit test suite
+- `test:lint` – `php -l` syntax check of all PHP files
 
 
 ## Changelog

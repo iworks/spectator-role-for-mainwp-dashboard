@@ -670,11 +670,40 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 			)
 		);
 		foreach ( $rows as $row ) {
-			fputcsv( $handle, array( $row->name, $row->url, $row->wp_version, $row->php_version, $row->mysql_version ) );
+			fputcsv(
+				$handle,
+				array(
+					$this->escape_csv_value( $row->name ),
+					$this->escape_csv_value( $row->url ),
+					$this->escape_csv_value( $row->wp_version ),
+					$this->escape_csv_value( $row->php_version ),
+					$this->escape_csv_value( $row->mysql_version ),
+				)
+			);
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		fclose( $handle );
 		exit;
+	}
+
+	/**
+	 * Neutralize CSV formula injection in a cell value.
+	 *
+	 * Values starting with =, +, -, @, or a tab are interpreted as
+	 * formulas by spreadsheet applications. Prefixing them with a
+	 * single quote keeps them displayed as plain text.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $value Cell value.
+	 * @return string Safe cell value.
+	 */
+	private function escape_csv_value( $value ) {
+		$value = (string) $value;
+		if ( preg_match( '/^[=+\-@\t\r]/', $value ) ) {
+			return "'" . $value;
+		}
+		return $value;
 	}
 
 	/**

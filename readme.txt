@@ -67,10 +67,12 @@ You can do it on [Support Threads](https://wordpress.org/support/plugin/spectato
 
 Project maintained on GitHub at [iworks/spectator-role-for-mainwp-dashboard](https://github.com/iworks/spectator-role-for-mainwp-dashboard/).
 
-= 0.0.4 - 2026-11-02 =
+= 0.0.5 (unreleased) =
 
 * Added WordPress, PHP, and DB version filter dropdowns to the Sites list table, with a Filter button and a "Clear filters" link.
 * Version filters are preserved when searching, switching tags, sorting, and exporting CSV.
+* Security fix: removed the code that granted the administrator role to spectators on profile update.
+* Added a guard against CSV formula injection in the exported site, plugin, and theme names.
 
 = 0.0.3 - 2026-10-30 =
 

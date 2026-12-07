@@ -10,6 +10,9 @@ node_modules/
 dist/
 bun.lock
 
+# Composer
+vendor/
+
 # Compiled files
 .sass-cache
 package-lock.json
