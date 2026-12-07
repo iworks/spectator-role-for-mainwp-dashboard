@@ -9,8 +9,9 @@ With this lightweight plugin, your spectators can view active sites, monitor upd
 ## How prepare development environment?
 
 1. get this repo: `git clone git@github.com:iworks/spectator-role-for-mainwp-dashboard.git`
-2. run `npm install` if needed `npm install --force` 
-3. run `grunt build` to build assets
+2. install [Bun](https://bun.sh) if needed
+3. run `bun install` if needed `bun install --force`
+4. run `bun run build` to build assets and the release zip
 
 ## How to preapre test environment?
 
@@ -20,9 +21,9 @@ With this lightweight plugin, your spectators can view active sites, monitor upd
 4. install [PHPUnit Polyfills](https://github.com/Yoast/PHPUnit-Polyfills) - `composer require --dev yoast/phpunit-polyfills:"^4.0"`
 5. set environment variable `WP_TESTS_PHPUNIT_POLYFILLS_PATH` to path to `phpunit-polyfills` directory
 6. add some tests
-7. run `grunt phpunit`
+7. run `phpunit --configuration tests/php/phpunit.xml`
 
 
 ## Changelog
 
-[CHANGELOG](CHANGELOG)
+[CHANGELOG](CHANGELOG.md)

@@ -1,7 +1,7 @@
 ## 0.0.4 (2026-11-02)
 - Added WordPress, PHP, and DB version filter dropdowns to the Sites list table, with a Filter button and a "Clear filters" link.
 - Version filters are whitelisted against versions actually present in the site data and are preserved when searching, switching tags, sorting, and exporting CSV.
-- Build process now creates (or replaces) a `release/spectator-role-for-mainwp-dashboard` symlink pointing to the latest GitHub release directory.
+- Replaced the Grunt build with a Bun build script (`build.ts`); releases are published to GitHub only.
 
 ## 0.0.3 (2026-10-30)
 - Renamed the MySQL version column to "DB Version" (column header and CSV export).

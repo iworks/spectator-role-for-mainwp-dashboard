@@ -37,25 +37,11 @@
         "WordPress": "7.1"
     },
     "devDependencies": {
-        "grunt": "^1",
-        "load-grunt-tasks": "^0",
-        "grunt-checktextdomain": "^1",
-        "grunt-contrib-clean": "^1",
-        "grunt-contrib-compass": "^1",
-        "grunt-contrib-compress": "^1",
-        "grunt-contrib-concat": "^1",
-        "grunt-contrib-copy": "^1",
-        "grunt-contrib-cssmin": "^2",
-        "grunt-contrib-jshint": "^1",
-        "grunt-contrib-nodeunit": "^1",
-        "grunt-contrib-sass": "^1",
-        "grunt-contrib-uglify": "^1",
-        "grunt-contrib-watch": "^1",
-        "grunt-concat-css": "^0",
-        "grunt-phpunit": "^0",
-        "grunt-potomo": "^3",
-        "grunt-replace": "^1",
-        "grunt-wp-i18n": "^1"
+        "archiver": "^8.0.0"
     },
-    "license": "GPL-3.0"
+    "license": "GPL-3.0",
+    "scripts": {
+        "build": "bun build.ts",
+        "release": "bun build.ts"
+    }
 }
