@@ -73,6 +73,7 @@ Project maintained on GitHub at [iworks/spectator-role-for-mainwp-dashboard](htt
 * Version filters are preserved when searching, switching tags, sorting, and exporting CSV.
 * Security fix: removed the code that granted the administrator role to spectators on profile update.
 * Added a guard against CSV formula injection in the exported site, plugin, and theme names.
+* Fixed icon collection registration for WordPress 7.1 (the `public` property requires 7.2+).
 
 = 0.0.3 - 2026-10-30 =
 

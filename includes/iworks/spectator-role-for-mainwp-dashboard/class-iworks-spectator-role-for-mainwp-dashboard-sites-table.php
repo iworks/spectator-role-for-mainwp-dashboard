@@ -126,13 +126,21 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 		if ( ! function_exists( 'wp_register_icon_collection' ) ) {
 			return;
 		}
+
+		/**
+		 * The "public" property was added in WP 7.2; passing it on older
+		 * versions invalidates the whole registration.
+		 */
+		$properties = array(
+			'label'       => __( 'Spectator Role for MainWP Dashboard', 'spectator-role-for-mainwp-dashboard' ),
+			'description' => __( 'Icons used by the plugin list tables.', 'spectator-role-for-mainwp-dashboard' ),
+		);
+		if ( version_compare( $GLOBALS['wp_version'], '7.2', '>=' ) ) {
+			$properties['public'] = false;
+		}
 		wp_register_icon_collection(
 			'spectator-role-for-mainwp-dashboard',
-			array(
-				'label'       => __( 'Spectator Role for MainWP Dashboard', 'spectator-role-for-mainwp-dashboard' ),
-				'description' => __( 'Icons used by the plugin list tables.', 'spectator-role-for-mainwp-dashboard' ),
-				'public'      => false,
-			)
+			$properties
 		);
 		wp_register_icon(
 			'spectator-role-for-mainwp-dashboard/php',
