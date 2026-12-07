@@ -33,12 +33,13 @@ list (whitelisting, SQL construction, export URLs), and security controls
 
 ## Continuous Integration
 
-The GitLab pipeline (`.gitlab-ci.yml`) runs on PHP 8.3 with a MySQL 8.0
-service, installs the WordPress test library and core automatically, and
-runs:
+The GitHub Actions workflow (`.github/workflows/tests.yml`) runs on every
+push and pull request:
 
-- `test:phpunit` – the full PHPUnit test suite
-- `test:lint` – `php -l` syntax check of all PHP files
+- **PHPUnit** on PHP 8.3, 8.4, and 8.5 with a MySQL 8.0 service – installs
+  the WordPress test library and core automatically, then runs the full
+  test suite.
+- **Syntax check** (`php -l`) on PHP 8.1 (the declared minimum) and 8.3.
 
 
 ## Changelog
