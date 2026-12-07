@@ -67,7 +67,7 @@ You can do it on [Support Threads](https://wordpress.org/support/plugin/spectato
 
 Project maintained on GitHub at [iworks/spectator-role-for-mainwp-dashboard](https://github.com/iworks/spectator-role-for-mainwp-dashboard/).
 
-= 0.0.5 (unreleased) =
+= 0.0.5 - 2026-12-07 =
 
 * Added WordPress, PHP, and DB version filter dropdowns to the Sites list table, with a Filter button and a "Clear filters" link.
 * Version filters are preserved when searching, switching tags, sorting, and exporting CSV.

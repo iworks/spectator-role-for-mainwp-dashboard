@@ -109,13 +109,31 @@ async function i18n() {
 		"i18n",
 		"make-pot",
 		".",
-		join("languages", `${NAME}.pot`),
+		join("languages", `${NAME}.pot.new`),
 		`--domain=${NAME}`,
 		"--exclude=release,node_modules,tests,.git",
 	], { stdout: "pipe", stderr: "pipe" });
 	if (proc.exitCode !== 0) {
 		throw new Error(`make-pot failed:\n${proc.stderr.toString()}`);
 	}
+
+	/**
+	 * POT hygiene: only overwrite the checked-in POT (and compile .mo
+	 * files) when translatable content changed — never for date headers
+	 * or line-number reference churn.
+	 */
+	const potPath = join("languages", `${NAME}.pot`);
+	const stripDates = (s: string) =>
+		s.replace(/^"(POT-Creation-Date|PO-Revision-Date):.*$/gm, "");
+	const existing = readFileSync(potPath, "utf8");
+	const generated = readFileSync(join("languages", `${NAME}.pot.new`), "utf8");
+	rmSync(join("languages", `${NAME}.pot.new`), { force: true });
+	if (stripDates(existing) === stripDates(generated)) {
+		log("i18n", "pot unchanged, skipped");
+		return;
+	}
+	writeFileSync(potPath, generated);
+
 	const mo = Bun.spawnSync([
 		"wp",
 		"i18n",
@@ -256,6 +274,26 @@ async function compress() {
 	});
 	log("compress", out);
 }
+
+/** Run the PHPUnit test suite; abort the build on failure. */
+async function test() {
+	const proc = Bun.spawnSync(
+		[
+			"php",
+			"vendor/phpunit/phpunit/phpunit",
+			"--configuration",
+			"tests/php/phpunit.xml",
+			"--testdox",
+		],
+		{ stdout: "inherit", stderr: "inherit" }
+	);
+	if (proc.exitCode !== 0) {
+		throw new Error(`PHPUnit failed with exit code ${proc.exitCode}`);
+	}
+	log("test", "OK");
+}
+
+await test();
 await i18n();
 await clean();
 await stage();

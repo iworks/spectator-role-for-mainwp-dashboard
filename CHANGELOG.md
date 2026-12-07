@@ -1,4 +1,4 @@
-## 0.0.5 (2026-xx-xx)
+## 0.0.5 (2026-12-07)
 - Added WordPress, PHP, and DB version filter dropdowns to the Sites list table, with a Filter button and a "Clear filters" link.
 - Version filters are whitelisted against versions actually present in the site data and are preserved when searching, switching tags, sorting, and exporting CSV.
 - Security fix: removed the code that granted the administrator role to spectators on profile update.
