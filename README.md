@@ -6,6 +6,10 @@ Want to show your clients or team members how their websites are performing with
 
 With this lightweight plugin, your spectators can view active sites, monitor updates, check security statuses, and browse client reports, while all critical actions—like installing plugins, running bulk updates, or altering core configurations—remain strictly locked. It is the perfect tool for transparent agencies and freelancers who want to build client trust without compromising the security of their central network!
 
+The **Sites** list shows each child site with its WordPress, PHP, and DB
+version (filterable), and links straight to the site front end and its
+wp-admin — no redirects through the MainWP Dashboard.
+
 ## How prepare development environment?
 
 1. get this repo: `git clone git@github.com:iworks/spectator-role-for-mainwp-dashboard.git`

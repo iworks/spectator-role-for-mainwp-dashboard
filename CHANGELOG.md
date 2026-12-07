@@ -5,6 +5,7 @@
 - Added a guard against CSV formula injection in the exported site, plugin, and theme names.
 - Replaced the Grunt build with a Bun build script (`build.ts`); releases are published to GitHub only.
 - Fixed icon collection registration for WordPress 7.1 (the `public` property requires 7.2+).
+- Added a "WP Admin" column to the Sites list with a direct link to the child site's wp-admin (no MainWP redirect); the "Go to Admin" row action uses the direct link too.
 
 ## 0.0.3 (2026-10-30)
 - Renamed the MySQL version column to "DB Version" (column header and CSV export).

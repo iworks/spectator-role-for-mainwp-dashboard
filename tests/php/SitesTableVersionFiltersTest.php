@@ -158,6 +158,59 @@ class SitesTableVersionFiltersTest extends Spectator_TestCase {
 	}
 
 	/**
+	 * The WP Admin column links directly to the child site wp-admin.
+	 */
+	public function test_wp_admin_column_links_directly() {
+		$item = (object) array(
+			'id'   => 1,
+			'name' => 'Site A',
+			'url'  => 'https://a.example.com',
+		);
+
+		$html = $this->table->column_wp_admin( $item );
+
+		$this->assertStringContainsString( 'https://a.example.com/wp-admin/', $html );
+		$this->assertStringNotContainsString( 'page=SiteOpen', $html, 'Must not use the MainWP redirect.' );
+	}
+
+	/**
+	 * Row actions use the direct admin link, not the MainWP redirect.
+	 */
+	public function test_row_actions_link_directly() {
+		$item = (object) array(
+			'id'   => 1,
+			'name' => 'Site A',
+			'url'  => 'https://a.example.com/',
+		);
+
+		$html = $this->invoke(
+			$this->table,
+			'handle_row_actions',
+			array( $item, 'name', 'name' )
+		);
+
+		$this->assertStringContainsString( 'https://a.example.com/wp-admin/', $html );
+		$this->assertStringNotContainsString( 'page=SiteOpen', $html );
+	}
+
+	/**
+	 * Sites without a URL show no admin link.
+	 */
+	public function test_wp_admin_column_without_url() {
+		$item = (object) array(
+			'id'   => 2,
+			'name' => 'Site B',
+			'url'  => '',
+		);
+
+		$this->assertSame( '&mdash;', $this->table->column_wp_admin( $item ) );
+		$this->assertSame(
+			'',
+			$this->invoke( $this->table, 'handle_row_actions', array( $item, 'name', 'name' ) )
+		);
+	}
+
+	/**
 	 * The version filter is preserved in the export URL.
 	 */
 	public function test_export_url_preserves_version_filter() {

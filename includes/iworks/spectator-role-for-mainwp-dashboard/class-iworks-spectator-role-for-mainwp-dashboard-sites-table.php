@@ -216,6 +216,7 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 				__( 'DB Version', 'spectator-role-for-mainwp-dashboard' )
 			),
 			'url'           => __( 'URL', 'spectator-role-for-mainwp-dashboard' ),
+			'wp_admin'      => __( 'WP Admin', 'spectator-role-for-mainwp-dashboard' ),
 			'tags'          => __( 'Tags', 'spectator-role-for-mainwp-dashboard' ),
 		);
 	}
@@ -971,8 +972,11 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 		if ( 'name' !== $column_name ) {
 			return '';
 		}
-		$admin_url = admin_url( 'admin.php?page=SiteOpen&id=' . $item->id );
-		$actions   = array(
+		$admin_url = $this->get_site_admin_url( $item );
+		if ( '' === $admin_url ) {
+			return '';
+		}
+		$actions = array(
 			'go-to-admin' => sprintf(
 				'<a href="%s" target="_blank" rel="noopener">%s</a>',
 				esc_url( $admin_url ),
@@ -980,6 +984,55 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 			),
 		);
 		return $this->row_actions( $actions );
+	}
+
+	/**
+	 * Build the direct wp-admin URL for a site.
+	 *
+	 * Points straight at the child site's wp-admin directory, bypassing
+	 * the MainWP redirect (admin.php?page=SiteOpen).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param object $item Site row.
+	 * @return string Direct admin URL, or empty string when unknown.
+	 */
+	private function get_site_admin_url( $item ) {
+		$url = isset( $item->url ) ? trim( (string) $item->url ) : '';
+		if ( '' === $url ) {
+			return '';
+		}
+		return rtrim( $url, '/' ) . '/wp-admin/';
+	}
+
+	/**
+	 * Render the WP admin column.
+	 *
+	 * Shows a direct link to the child site's wp-admin, bypassing the
+	 * MainWP redirect.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param object $item Site row.
+	 * @return string Column HTML.
+	 */
+	public function column_wp_admin( $item ) {
+		$admin_url = $this->get_site_admin_url( $item );
+		if ( '' === $admin_url ) {
+			return '&mdash;';
+		}
+		return sprintf(
+			'<a href="%s" target="_blank" rel="noopener" aria-label="%s">%s</a>',
+			esc_url( $admin_url ),
+			esc_attr(
+				sprintf(
+					/* translators: %s: site name. */
+					__( 'Open the wp-admin of %s', 'spectator-role-for-mainwp-dashboard' ),
+					$item->name
+				)
+			),
+			esc_html__( 'WP Admin', 'spectator-role-for-mainwp-dashboard' )
+		);
 	}
 
 	/**
