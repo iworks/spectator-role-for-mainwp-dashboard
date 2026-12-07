@@ -55,8 +55,8 @@ jobs:
       - name: Install WordPress test suite
         working-directory: /tmp
         run: |
-          curl -sSL -o install-wp-tests.sh \
-            https://raw.githubusercontent.com/wp-cli/wp-cli/master/bin/install-wp-tests.sh
+          curl -sSLf -o install-wp-tests.sh \
+            https://raw.githubusercontent.com/wp-cli/scaffold-command/master/templates/install-wp-tests.sh
           bash install-wp-tests.sh \
             "$WP_TESTS_DB_NAME" "$WP_TESTS_DB_USER" "$WP_TESTS_DB_PASS" \
             "$WP_TESTS_DB_HOST" "$WP_VERSION"
