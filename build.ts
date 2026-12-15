@@ -51,10 +51,15 @@ const BUILDYEAR = String(NOW.getFullYear());
 	/(^|\/)LICENSE$/,
 	/\.map$/,
 	/^node_modules(\/|$)/,
+	/^vendor(\/|$)/,
+	/^composer\.json$/,
+	/^composer\.lock$/,
+	/^bun\.lock$/,
 	/(^|\/)package\.json$/,
 	/^package-lock\.json$/,
 	/^postcss\.config\.js$/,
 	/(^|\/)README\.md$/,
+	/(^|\/)CHANGELOG\.md$/,
 	/^release(\/|$)/,
 	/^\.sass-cache(\/|$)/,
 	/^tests(\/|$)/,
@@ -301,7 +306,6 @@ async function test() {
 			"vendor/phpunit/phpunit/phpunit",
 			"--configuration",
 			"tests/php/phpunit.xml",
-			"--testdox",
 		],
 		{ stdout: "inherit", stderr: "inherit" }
 	);
