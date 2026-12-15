@@ -4,7 +4,7 @@
  *
  * @package WordPress_Plugin_Stub
  * @author Marcin Pietrzak <marcin@iworks.pl>
- * @copyright 2026-PLUGIN_TILL_YEAR Marcin Pietrzak
+ * @copyright 2026-2026 Marcin Pietrzak
  * @license GPL-3.0-or-later
  * @link https://iworks.pl/
  *
@@ -125,6 +125,7 @@ class iworks_spectator_role_for_mainwp_dashboard extends iworks_spectator_role_f
 	 */
 	public function register_activation_hook() {
 		$this->db_install();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- slash-style hook names are the plugin's documented API.
 		do_action( 'iworks/spectator-role-for-mainwp-dashboard/register_activation_hook' );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
 	}
@@ -138,6 +139,7 @@ class iworks_spectator_role_for_mainwp_dashboard extends iworks_spectator_role_f
 	 * @return void
 	 */
 	public function register_deactivation_hook() {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- slash-style hook names are the plugin's documented API.
 		do_action( 'iworks/spectator-role-for-mainwp-dashboard/register_deactivation_hook' );
 	}
 }

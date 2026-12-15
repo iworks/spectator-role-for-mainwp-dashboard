@@ -19,6 +19,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
+// This class only reads GET state ($_REQUEST filters, sorting, paging) to
+// render list tables; it never changes state. The only state-changing
+// action (CSV export) verifies its own nonce before processing.
+
 if ( class_exists( 'iworks_spectator_role_for_mainwp_dashboard_themes_table' ) ) {
 	return;
 }
@@ -128,7 +133,7 @@ class iworks_spectator_role_for_mainwp_dashboard_themes_table extends WP_List_Ta
 		}
 
 		$table_name = $wpdb->prefix . 'mainwp_wp';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is derived from $wpdb->prefix; the query has no external values.
 		$themes_data = $wpdb->get_results( "SELECT name, url, themes FROM {$table_name}" );
 		$themes      = array();
 
@@ -541,7 +546,7 @@ class iworks_spectator_role_for_mainwp_dashboard_themes_table extends WP_List_Ta
 			$output .= '<ul>';
 			foreach ( $data['sites'] as $site_url ) {
 				$output .= '<li>';
-				$output .= '<a href="' . esc_url( $site_url ) . '/wp-admin/" target="_blank">' . esc_html( $item['sites'][ $site_url ] ) . '</a>';
+				$output .= '<a href="' . esc_url( rtrim( $site_url, '/' ) . '/wp-admin/' ) . '" target="_blank" rel="noopener">' . esc_html( $item['sites'][ $site_url ] ) . '</a>';
 				$output .= '</li>';
 			}
 			$output .= '</ul>';

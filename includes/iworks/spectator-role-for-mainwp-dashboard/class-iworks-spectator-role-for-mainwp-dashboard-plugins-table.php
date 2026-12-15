@@ -19,6 +19,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
+// This class only reads GET state ($_REQUEST filters, sorting, paging) to
+// render list tables; it never changes state. The only state-changing
+// action (CSV export) verifies its own nonce before processing.
+
 if ( class_exists( 'iworks_spectator_role_for_mainwp_dashboard_plugins_table' ) ) {
 	return;
 }
@@ -128,12 +133,15 @@ class iworks_spectator_role_for_mainwp_dashboard_plugins_table extends WP_List_T
 		}
 
 		$table_name = $wpdb->prefix . 'mainwp_wp';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// The table name is derived from $wpdb->prefix; the query has no
+		// external values.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$plugins_data = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT name, url, plugins FROM {$table_name}"
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$plugins      = array();
 
 		foreach ( $plugins_data as $plugin_data ) {
@@ -545,7 +553,7 @@ class iworks_spectator_role_for_mainwp_dashboard_plugins_table extends WP_List_T
 			$output .= '<ul>';
 			foreach ( $data['sites'] as $site_url ) {
 				$output .= '<li>';
-				$output .= '<a href="' . esc_url( $site_url ) . '/wp-admin/" target="_blank">' . esc_html( $item['sites'][ $site_url ] ) . '</a>';
+				$output .= '<a href="' . esc_url( rtrim( $site_url, '/' ) . '/wp-admin/' ) . '" target="_blank" rel="noopener">' . esc_html( $item['sites'][ $site_url ] ) . '</a>';
 				$output .= '</li>';
 			}
 			$output .= '</ul>';

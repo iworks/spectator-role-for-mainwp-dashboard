@@ -14,6 +14,7 @@
 import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { cp, readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import { runPcp } from "./pcp.ts";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
 	name: string;
@@ -60,11 +61,13 @@ const BUILDYEAR = String(NOW.getFullYear());
 	/^webpack\.config\.js$/,
 	/^build\.ts$/,
 	/^test\.ts$/,
+	/^pcp\.ts$/,
+	/^plugin-check\.log$/,
 	/\.DS_Store$/,
 ];
 
 /** Excluded from the release (grunt's excludeCopyFilesGIT). */
-const EXCLUDE = [...EXCLUDE_ALL, /^includes\/pro(\/|$)/, /^readme\.txt$/];
+const EXCLUDE = [...EXCLUDE_ALL, /^includes\/pro(\/|$)/];
 
 /** Files whose content must never be placeholder-substituted. */
 const REPLACE_SKIP = [/\.(gif|jpg|jpeg|png|webp|mo|zip)$/];
@@ -92,10 +95,8 @@ function isExcluded(relPath: string, rules: RegExp[]): boolean {
 }
 
 async function clean() {
-	const targets = [
-		join("release", VERSION),
-		join("release", `${NAME}.zip`),
-	];
+	// Only the staging tree is cleaned; versioned zips are kept immutable.
+	const targets = [join("release", VERSION)];
 	for (const t of targets) {
 		rmSync(t, { recursive: true, force: true });
 	}
@@ -124,7 +125,12 @@ async function i18n() {
 	 */
 	const potPath = join("languages", `${NAME}.pot`);
 	const stripDates = (s: string) =>
-		s.replace(/^"(POT-Creation-Date|PO-Revision-Date):.*$/gm, "");
+		s
+			.replace(/^"(POT-Creation-Date|PO-Revision-Date):.*$/gm, "")
+			// Reference line-number shifts are pure churn; the skill forbids
+			// updating the POT for them (file lists still update when a
+			// string actually moves files).
+			.replace(/^#: .*$/gm, "");
 	const existing = readFileSync(potPath, "utf8");
 	const generated = readFileSync(join("languages", `${NAME}.pot.new`), "utf8");
 	rmSync(join("languages", `${NAME}.pot.new`), { force: true });
@@ -253,7 +259,9 @@ async function verifyNoGitArtifacts() {
 
 /** Zip the staged release tree with archiver (never the zip binary). */
 async function compress() {
-	const out = join("release", `${NAME}.zip`);
+	// WordPress.org downloads convention: <slug>.<version>.zip; the inner
+	// directory stays slug-only.
+	const out = join("release", `${NAME}.${VERSION}.zip`);
 	const { ZipArchive } = await import("archiver");
 	const archive = new ZipArchive({ zlib: { level: 9 } });
 	await new Promise<void>((resolve, reject) => {
@@ -273,6 +281,16 @@ async function compress() {
 		void archive.finalize();
 	});
 	log("compress", out);
+}
+
+/**
+ * Run Plugin Check (PCP) against the built zip's contents.
+ *
+ * Implementation lives in pcp.ts (also runnable standalone via
+ * `bun run plugin-check`); the release gate calls it here.
+ */
+async function pcp() {
+	await runPcp();
 }
 
 /** Run the PHPUnit test suite; abort the build on failure. */
@@ -301,4 +319,5 @@ await replacePlaceholders();
 await indexGuard();
 await verifyNoGitArtifacts();
 await compress();
+await pcp();
 log("done");

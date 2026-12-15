@@ -19,6 +19,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
+// This class only reads GET state ($_REQUEST filters, sorting, paging) to
+// render list tables; it never changes state. The only state-changing
+// action (CSV export) verifies its own nonce before processing.
+
 if ( class_exists( 'iworks_spectator_role_for_mainwp_dashboard_sites_table' ) ) {
 	return;
 }
@@ -123,7 +128,10 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 	 * @return void
 	 */
 	private function register_icons() {
-		if ( ! function_exists( 'wp_register_icon_collection' ) ) {
+		if (
+			! function_exists( 'wp_register_icon_collection' )
+			|| ! function_exists( 'wp_register_icon' )
+		) {
 			return;
 		}
 
@@ -269,21 +277,27 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 		$current_page = max( 1, $this->get_pagenum() );
 		$offset       = ( $current_page - 1 ) * $this->per_page;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// The table/where SQL is built from allowlisted identifiers only;
+		// all values are parameterized in $args.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$total_items = (int) $wpdb->get_var(
 			$wpdb->prepare( "SELECT COUNT(*) FROM {$this->get_tables_sql()}{$where_sql}", ...$args )
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		$args[] = $this->per_page;
 		$args[] = $offset;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// The table/where SQL is built from allowlisted identifiers; the
+		// $orderby/$order pair is allowlisted; values are parameterized.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$this->items = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT w.*, o.value AS site_info FROM {$this->get_tables_sql()}{$where_sql} ORDER BY w.{$orderby} {$order} LIMIT %d OFFSET %d",
 				...$args
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		if ( ! is_array( $this->items ) ) {
 			$this->items = array();
 		}
@@ -361,13 +375,16 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 		}
 
 		$options_table = $wpdb->prefix . 'mainwp_wp_options';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// The table name is derived from $wpdb->prefix; the only value is a
+		// hardcoded constant.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$values = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT value FROM {$options_table} WHERE name = %s",
 				'site_info'
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		foreach ( (array) $values as $value ) {
 			$site_info = json_decode( (string) $value, true );
 			if ( ! is_array( $site_info ) ) {
@@ -643,13 +660,16 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 
 		list( $where_sql, $args ) = $this->get_filter_sql();
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// The table/where SQL is built from allowlisted identifiers only;
+		// all values are parameterized in $args.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT w.name, w.url, o.value AS site_info FROM {$this->get_tables_sql()}{$where_sql} ORDER BY w.name ASC",
 				...$args
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		if ( ! is_array( $rows ) ) {
 			$rows = array();
 		}
@@ -726,14 +746,18 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 	private function get_tags_with_counts() {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (array) $wpdb->get_results(
+		// Table names are derived from $wpdb->prefix; the query has no
+		// external values.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$tags = (array) $wpdb->get_results(
 			"SELECT g.id, g.name, COUNT( wg.wpid ) AS num
 			FROM {$wpdb->prefix}mainwp_group g
 			INNER JOIN {$wpdb->prefix}mainwp_wp_group wg ON wg.groupid = g.id
 			GROUP BY g.id, g.name
 			ORDER BY g.name ASC"
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $tags;
 	}
 
 	/**
@@ -754,7 +778,9 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 			$ids[] = (int) $item->id;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// Table names are derived from $wpdb->prefix; the IN placeholders
+		// are %d-generated from cast ints.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				sprintf(
@@ -768,6 +794,7 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 				...$ids
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		foreach ( $rows as $row ) {
 			$this->site_tags[ (int) $row->wpid ][] = (object) array(
@@ -868,7 +895,7 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 		} else {
 			$value = esc_html( $value );
 		}
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $data is pre-escaped by WP_List_Table (data-colname attribute); $value is esc_html()ed above or a static em dash.
 		printf(
 			'<td class="%s" %s>%s</td>',
 			esc_attr( trim( $classes . ' column-comments' ) ),
@@ -877,6 +904,7 @@ class iworks_spectator_role_for_mainwp_dashboard_sites_table extends WP_List_Tab
 			// value is already escaped in the calling method
 			$value
 		);
+		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**

@@ -8,7 +8,7 @@
  * @package    IWorks\WordPressPluginStub
  * @subpackage Includes
  * @author     Marcin Pietrzak <marcin@iworks.pl>
- * @copyright  2026-PLUGIN_TILL_YEAR Marcin Pietrzak
+ * @copyright  2026-2026 Marcin Pietrzak
  * @license    http://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2.0
  * @version    1.0.0
  * @since      1.0.0
@@ -119,7 +119,7 @@ class iworks_spectator_role_for_mainwp_dashboard_base {
 	 * @since 1.0.0
 	 * @var   string $version Current plugin version
 	 */
-	protected string $version = 'PLUGIN_VERSION.BUILDTIMESTAMP';
+	protected string $version = '0.0.5.1797322523855';
 
 	/**
 	 * Includes directory.
@@ -203,6 +203,7 @@ class iworks_spectator_role_for_mainwp_dashboard_base {
 		/**
 		 * Role name filter
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- slash-style hook names are the plugin's documented API.
 		$this->spectator_role_name = apply_filters( 'iworks/spectator-role-for-mainwp-dashboard/role_name', $this->spectator_role_name );
 		// WordPress Hooks.
 	}
@@ -341,7 +342,7 @@ class iworks_spectator_role_for_mainwp_dashboard_base {
 						'<input type="number" name="%s" value="%d" %s />',
 						esc_attr( $key ),
 						intval( $value ),
-						// Data string escaped few lines above.
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $extra is built few lines above from intval()ed values only.
 						$extra
 					);
 					break;

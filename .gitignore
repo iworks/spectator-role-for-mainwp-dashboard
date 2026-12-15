@@ -24,6 +24,9 @@ assets/scripts/spectator-role-for-mainwp-dashboard-*.js
 # release
 release/
 
+# Tool logs (Plugin Check)
+plugin-check.log
+
 # i18n
 languages/*.mo
 

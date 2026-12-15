@@ -67,6 +67,7 @@ class iworks_spectator_role_for_mainwp_dashboard_github {
 	 */
 	public function action_init_load_plugin_textdomain() {
 		$dir = plugin_basename( dirname( dirname( dirname( __DIR__ ) ) ) ) . '/languages';
+		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- the plugin ships via GitHub only, so wp.org's automatic translation loading does not apply.
 		load_plugin_textdomain( 'spectator-role-for-mainwp-dashboard', false, $dir );
 	}
 
